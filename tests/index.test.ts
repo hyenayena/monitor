@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {test} from 'node:test';
 import type {PluginHost} from '../../../src/api.js';
-import plugin from '../src/index.js';
+import plugin, {projectDirOf} from '../src/index.js';
 import {createLauncher} from '../src/launch.js';
 import {noopLog} from '../src/log.js';
 import {Monitors} from '../src/monitors.js';
@@ -19,6 +19,11 @@ test('the plugin gives one command and takes its exit hook back on a reload', as
 	assert.deepEqual(commands.map(c => c.name), ['monitor']);
 	for (const f of undo) await f();
 	assert.equal(process.listenerCount('exit'), before);
+});
+
+test('scripts start in yena\'s root, wherever the module is installed', () => {
+	assert.equal(projectDirOf({build: {version: '1', modules: [], root: {mode: 'image', path: '/app'}}}), '/app');
+	assert.equal(projectDirOf({}), process.cwd());
 });
 
 const problem = sandboxProblem(process.env['PATH']);

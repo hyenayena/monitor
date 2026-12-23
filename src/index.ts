@@ -1,6 +1,4 @@
-import path from 'node:path';
-import {fileURLToPath} from 'node:url';
-import type {ModulePlugin} from '../../../src/api.js';
+import type {ModulePlugin, PluginHost} from '../../../src/api.js';
 import {createMonitorCommand} from './commands.js';
 import {currentChat, postToChat} from './deps/chat.js';
 import {createLauncher} from './launch.js';
@@ -8,8 +6,9 @@ import {noopLog} from './log.js';
 import {Monitors} from './monitors.js';
 import {chatTarget} from './sink.js';
 
-// yena's checkout: where chats start and the first root of the rules.
-const PROJECT_DIR = path.resolve(fileURLToPath(new URL('..', import.meta.url)), '..', '..');
+// yena's root: where chats start and the first root of the rules. The module's own place does not tell it: an installed
+// module lies in yena's data folder, which scripts do not see.
+export const projectDirOf = (host: Pick<PluginHost, 'build'>): string => host.build?.root?.path ?? process.cwd();
 
 const plugin: ModulePlugin = host => {
 	const log = host.log ?? noopLog;
@@ -24,7 +23,7 @@ const plugin: ModulePlugin = host => {
 		createMonitorCommand({
 			monitors,
 			log,
-			launcher: createLauncher({dataDir: host.dataDir, projectDir: PROJECT_DIR, log}),
+			launcher: createLauncher({dataDir: host.dataDir, projectDir: projectDirOf(host), log}),
 			target: () => chatTarget(currentChat(), text => postToChat({owner: 'monitor', text}), log),
 			scrub: () => currentChat()?.opened?.scrub,
 		}),
