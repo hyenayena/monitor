@@ -1,0 +1,28 @@
+{
+	"name": "monitor",
+	"version": "0.1.0",
+	"category": "system",
+	"description": "Watches a script in the background: each line it prints reaches the chat as an event",
+	"runtime": "node",
+	"entry": "src/index.ts",
+	"skill": "SKILL.md",
+	"dependencies": {
+		"core": {
+			"source": "core",
+			"version": "^0.23.35"
+		},
+		"chat": {
+			"source": "chat",
+			"version": "^0.7.52"
+		},
+		"rules": {
+			"source": "rules",
+			"version": "^0.2.0"
+		},
+		"project": {
+			"source": "project",
+			"version": "^0.4.6",
+			"optional": true
+		}
+	}
+}

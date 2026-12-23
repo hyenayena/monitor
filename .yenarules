@@ -1,0 +1,6 @@
+# The monitor module keeps no data of its own; scripts run in its sandbox. Only the user edits this file.
+[ask write]
+/src/sandbox.ts
+
+[deny export]
+@**
