@@ -1,6 +1,6 @@
 {
 	"name": "monitor",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"category": "system",
 	"description": "Watches a script in the background: each line it prints reaches the chat as an event",
 	"runtime": "node",
@@ -13,7 +13,7 @@
 		},
 		"chat": {
 			"source": "chat",
-			"version": "^0.7.52"
+			"version": "^0.7.46"
 		},
 		"rules": {
 			"source": "rules",
