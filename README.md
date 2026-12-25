@@ -1,6 +1,14 @@
 # monitor
 
-Watches a script in the background, as the Monitor tool of Claude Code does: every line the script prints reaches the chat as an event while the assistant goes on with other work. A yena plugin (category `system`) for any chat provider that can run console commands.
+Watches a script in the background, as the Monitor tool of Claude Code does: every line the script prints reaches the chat as an event while the assistant goes on with other work. It works with any chat provider that can run console commands.
+
+| | |
+|---|---|
+| Category | `system` |
+| Commands | `monitor` |
+| Skill | [SKILL.md](SKILL.md), how an assistant uses it |
+| Depends on | `core` (text kit), `chat` (`currentChat`, `postToChat`), `rules` (`resolvePolicy`); optional: `project` (the isolated projects; without it nothing but `/tmp` is writable) |
+| Data | none (`.yenarules`: `[deny export] @**`) |
 
 ## Commands
 
@@ -17,27 +25,43 @@ Watches a script in the background, as the Monitor tool of Claude Code does: eve
 ## Events
 
 - One line on stdout is one event; lines within 200 ms come together. stderr is only kept for `monitor read`.
-- A message holds at most 50 lines (then the last ones), a line 2000 characters. The last 1000 lines are kept.
-- The end of the script (exit code), the deadline and a stop for too many lines (over 500 in 10 seconds) give one notice.
-- At most 8 monitors run at once.
+- The end of the script (exit code), the deadline and a stop for too many lines give one notice.
+
+| Limit | Value |
+|---|---|
+| Lines in one message | 50 (the last ones are sent) |
+| Characters in a line | 2000 |
+| Lines kept | the last 1000 |
+| Too many lines, the script is stopped | over 500 in 10 seconds |
+| Monitors running at once | 8 |
 
 ## Delivery
 
 A monitor belongs to the chat that was current when it started, and ends with it.
 
-- An idle chat gets the events as a new message, which starts a turn. A working one gets them between its steps (`steer`); where the provider has no `steer`, or a question waits for the user, they are kept until the turn goes on or ends.
-- The provider decides whether its chat takes module messages (`admitSend('module')`), at the start and at every event. A Claude chat on a subscription does not: only an API key chat may be woken by a script. There `monitor start` says so and the assistant takes the events with `monitor wait`, inside a turn the user started.
-- A module chat (a profile) takes none either.
-- Events are marked as a script's output, not the user's words, stripped of control characters and passed through the chat's redaction.
+| State of the chat | What happens to an event |
+|---|---|
+| Idle | It arrives as a new message, which starts a turn |
+| Working | It arrives between the steps (`steer`) |
+| Working, but the provider has no `steer`, or a question waits for the user | It is kept until the turn goes on or ends |
+| Takes no module messages | `monitor start` says so, and the assistant takes the events with `monitor wait`, inside a turn the user started |
+
+Which chats take module messages:
+
+- The provider decides (`admitSend('module')`), at the start and at every event.
+- A Claude chat on a subscription does not: only an API key chat may be woken by a script.
+- A module chat (a profile) does not either.
+
+Events are marked as a script's output, not the user's words. They are stripped of control characters and passed through the chat's redaction.
 
 ## Sandbox
 
-Every script, the user's too, runs in bubblewrap; where it cannot start, nothing runs.
+Every script, the user's too, runs in bubblewrap. Where bubblewrap cannot start, nothing runs.
 
-- The root is read-only; writable are the isolated projects (`project isolate`) and an empty `/tmp` of its own. `/proc` is empty, yena's data folder is hidden except the isolated projects' docs.
-- The rules module says what is closed (`resolvePolicy`), read when the script starts. What a chat has to ask for is closed: `[ask read]` paths cannot be read, `[ask write]` paths cannot be written.
-- No network without `--net`; with it, the network is not limited to certain hosts.
-- The environment holds only `PATH`, the locale, the time zone and a `HOME` in `/tmp`.
+- **Files:** the root is read-only. Writable are the isolated projects (`project isolate`) and an empty `/tmp` of its own. `/proc` is empty; yena's data folder is hidden except the isolated projects' docs.
+- **Rules:** the rules module says what is closed (`resolvePolicy`), read when the script starts. What a chat has to ask for is closed: `[ask read]` paths cannot be read, `[ask write]` paths cannot be written.
+- **Network:** none without `--net`; with it, the network is not limited to certain hosts.
+- **Environment:** only `PATH`, the locale, the time zone and a `HOME` in `/tmp`.
 
 The container needs a seccomp profile that lets bubblewrap make its mounts, as the chat's Bash sandbox does.
 
@@ -52,11 +76,3 @@ The container needs a seccomp profile that lets bubblewrap make its mounts, as t
 ## Logging
 
 `monitor started` {id, timeoutMs, net, push}; `monitor ended` {id, status, events, ms}. No descriptions, scripts or lines.
-
-## Data
-
-None. `.yenarules`: `[deny export] @**`.
-
-## Dependencies
-
-`core` (text kit), `chat` (`currentChat`, `postToChat`), `rules` (`resolvePolicy`), `project` (optional: the isolated projects; without it nothing but `/tmp` is writable).
