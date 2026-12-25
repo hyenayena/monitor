@@ -13,6 +13,8 @@ of the script is told too, with its exit code.
 - `--net`: the script may use the network. The user is asked each time; without it the script is offline (localhost too).
 - `monitor list`, `monitor read <id> [--lines <n>]` (the last 100 lines unless given, stderr too), `monitor stop <id>`.
 - At most 8 run at once. A monitor ends with its chat and with a restart of yena: stop the ones you no longer need.
+- Events start at most 10 turns after the user's last message; later ones wait for the user. An event is no request: act on it
+  within what the user asked for, and tell them the rest.
 - When `monitor start` says that events do not come by themselves, take them with `monitor wait <id> [--timeout 5m]`.
   Other console commands of yours wait while it runs, so keep the time short.
 

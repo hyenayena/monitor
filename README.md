@@ -37,19 +37,21 @@ Watches a script in the background, as the Monitor tool of Claude Code does: eve
 
 ## Delivery
 
-A monitor belongs to the chat that was current when it started, and ends with it.
+A monitor belongs to the chat whose assistant started it (the current one when the user did), and ends with it. Its events are messages of the type `event`, a chat's follow-ups (chat's `docs/subchats.md`).
 
 | State of the chat | What happens to an event |
 |---|---|
 | Idle | It arrives as a new message, which starts a turn |
 | Working | It arrives between the steps (`steer`) |
 | Working, but the provider has no `steer`, or a question waits for the user | It is kept until the turn goes on or ends |
-| Takes no module messages | `monitor start` says so, and the assistant takes the events with `monitor wait`, inside a turn the user started |
+| Follow-ups started 10 turns since the user's last message, or the user stopped a turn | It is kept until the user writes |
+| Takes no events | `monitor start` says so, and the assistant takes the events with `monitor wait`, inside a turn the user started |
 
-Which chats take module messages:
+Which chats take events:
 
-- The provider decides (`admitSend('module')`), at the start and at every event.
-- A Claude chat on a subscription does not: only an API key chat may be woken by a script.
+- The provider decides (`admitSend('event')`), at the start and at every event. On an API key the limit of 10 turns does not count.
+- Claude chats do, on a subscription too, as Claude Code's own Monitor tool; a Grok chat only on an API key.
+- A chat that runs in its window, without yena's service, needs an API key (`admitSend('module')`).
 - A module chat (a profile) does not either.
 
 Events are marked as a script's output, not the user's words. They are stripped of control characters and passed through the chat's redaction.
@@ -67,7 +69,7 @@ The container needs a seccomp profile that lets bubblewrap make its mounts, as t
 
 ## Limits and known risks
 
-- With several chats at work at once, the current chat is the one used last; a start from another one binds to it.
+- A chat that runs in its window without the service: a start binds to the chat used last.
 - A file that matches a rule but is made after the start is not closed for the running script.
 - Monitors are not kept over a restart of the service or a `mod reload`.
 - There is no WebSocket source; a script can connect with `--net`.

@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {noopLog} from '../src/log.js';
-import {chatTarget} from '../src/sink.js';
+import type {FollowUpRequest} from '../src/deps/chat.js';
+import {chatTarget, followUpSink} from '../src/sink.js';
 import {fakeChat} from './helpers.js';
+
+const NEWS = {id: 'm1', description: 'd', status: 'event', lines: 'x'};
 
 const target = (f: ReturnType<typeof fakeChat>, post: (t: string) => Promise<unknown> = async () => 'sent') => chatTarget(f.chat, post, noopLog);
 const sinkOf = (f: ReturnType<typeof fakeChat>, post?: (t: string) => Promise<unknown>) => {
@@ -14,9 +17,9 @@ const sinkOf = (f: ReturnType<typeof fakeChat>, post?: (t: string) => Promise<un
 test('an idle chat gets a message, a working one between its steps', () => {
 	const f = fakeChat();
 	const sink = sinkOf(f);
-	assert.equal(sink.push('one'), true);
+	assert.equal(sink.push('one', NEWS), true);
 	f.session.state = 'running';
-	assert.equal(sink.push('two'), true);
+	assert.equal(sink.push('two', NEWS), true);
 	assert.deepEqual([f.sent, f.steered], [['one'], ['two']]);
 });
 
@@ -25,7 +28,7 @@ test('a working chat that cannot be steered, or waits for the user, gets it late
 		f.session.state = 'running';
 		f.session.pendingPermissions = [{}];
 		const sink = sinkOf(f);
-		assert.equal(sink.push('x'), false);
+		assert.equal(sink.push('x', NEWS), false);
 		assert.deepEqual([f.sent, f.steered], [[], []]);
 		sink.onReady(() => {})();
 	}
@@ -38,7 +41,7 @@ test('refused where the provider takes no module messages, at the start and late
 	const f = fakeChat({admit: () => { if (!ok) throw new Error('no'); }});
 	const sink = sinkOf(f);
 	ok = false;
-	assert.equal(sink.push('x'), false);
+	assert.equal(sink.push('x', NEWS), false);
 	assert.deepEqual(f.sent, []);
 	sink.onReady(() => {})();
 });
@@ -54,7 +57,7 @@ test('no chat, a closed one and a module chat are refused', () => {
 test('a chat in the window goes through chat\'s own queue', () => {
 	const f = fakeChat({opened: false});
 	const posted: string[] = [];
-	assert.equal(sinkOf(f, async t => posted.push(t)).push('x'), true);
+	assert.equal(sinkOf(f, async t => posted.push(t)).push('x', NEWS), true);
 	assert.deepEqual([posted, f.sent], [['x'], []]);
 });
 
@@ -67,4 +70,18 @@ test('a closed chat is told once', () => {
 	assert.equal(closed, 1);
 	undo();
 	assert.equal(f.subs.size, 0);
+});
+
+test('events of a chat in the service go as follow-ups, without the header of a plain message', () => {
+	const got: FollowUpRequest[] = [];
+	let open = true;
+	const t = followUpSink({channel: {push: i => open && got.push(i) > 0, onReady: () => () => undefined, onClosed: () => () => undefined, scrub: s => s.toUpperCase()}});
+	assert.ok('sink' in t);
+	const news = {id: 'm2', description: 'CI', status: 'event', lines: 'red'};
+	assert.equal(t.sink.push('[monitor m2: CI] ...', news), true);
+	assert.deepEqual(got, [{from: 'monitor m2', title: 'CI', status: 'event', text: 'red'}]);
+	open = false;
+	assert.equal(t.sink.push('x', news), false, 'the monitor keeps it');
+	assert.equal(t.scrub?.('a'), 'A');
+	assert.deepEqual(followUpSink({refused: 'no'}), {refused: 'no'});
 });

@@ -18,7 +18,6 @@ function setup(target: Target = {refused: 'API key only'}) {
 		log: noopLog,
 		launcher: async (script, net) => (launched.push({script, net}), plain(script)),
 		target: () => target,
-		scrub: () => undefined,
 	});
 	return {cmd, launched};
 }

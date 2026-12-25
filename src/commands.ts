@@ -14,9 +14,8 @@ export type Deps = {
 	monitors: Monitors;
 	/** The sandboxed process for a script; throws when no sandbox can start here. */
 	launcher: (script: string, net: boolean) => Promise<Launch>;
-	target: () => Target;
-	/** The current chat's redaction of secrets. */
-	scrub: () => ((s: string) => string) | undefined;
+	/** The chat the command comes from, with its redaction of secrets. */
+	target: (ctx: CommandContext) => Target & {scrub?: (s: string) => string};
 	log: Logger;
 	now?: () => number;
 };
@@ -96,8 +95,8 @@ export function createMonitorCommand(deps: Deps): Command {
 		const net = p.flags.has('--net');
 		if (monitors.full) throw commandError('failed', 'Too many monitors run already; stop one first (monitor list)');
 		// Read before any question: the user may turn to another chat while it waits.
-		const target = deps.target();
-		const scrub = deps.scrub();
+		const target = deps.target(ctx);
+		const {scrub} = target;
 		if (net && ctx.caller !== undefined) {
 			const ok = (await ctx.confirm?.(`Let this monitor's script use the network? ${sanitizeText(script, 300)}`)) === true;
 			if (!ok) throw commandError('failed', 'The network was not allowed; without --net the script runs offline');
@@ -106,7 +105,7 @@ export function createMonitorCommand(deps: Deps): Command {
 		if (ctx.signal?.aborted) return;
 		const m = monitors.start({description, script, timeoutMs, net, launch, ...('sink' in target && {sink: target.sink}), ...(scrub && {scrub})});
 		ctx.print(`Monitor ${m.id} started: ${description} (until ${formatDuration(timeoutMs)} from now${net ? ', with network' : ', no network'})`);
-		if ('sink' in target) ctx.print('Each line it prints comes to this chat as an event; go on with other work.');
+		if ('sink' in target) ctx.print('Each line it prints comes to this chat as an event; go on with other work. When it has started too many turns without the user, events wait for their next message.');
 		else ctx.print(`Its events do not come by themselves: ${sanitizeText(target.refused, 300)}. Take them with "monitor wait ${m.id}".`);
 	};
 

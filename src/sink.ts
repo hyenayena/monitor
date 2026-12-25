@@ -1,5 +1,5 @@
 import type {Logger} from '../../../src/api.js';
-import type {CurrentChat} from './deps/chat.js';
+import type {CurrentChat, FollowUpTarget} from './deps/chat.js';
 import type {Sink} from './monitors.js';
 
 export type Post = (text: string) => Promise<unknown>;
@@ -8,6 +8,23 @@ export type Target = {sink: Sink} | {refused: string};
 const RETRY_MS = 2000;
 
 const messageOf = (err: unknown): string => (err instanceof Error ? err.message : String(err));
+
+/**
+ * The way into a chat in yena's service: events are its follow-ups, a message type of their own. The chat module starts
+ * only so many turns with them after the user's last message; what does not go in stays here (`monitor wait`).
+ */
+export function followUpSink(target: FollowUpTarget): Target & {scrub?: (s: string) => string} {
+	if ('refused' in target) return target;
+	const {channel} = target;
+	return {
+		sink: {
+			push: (_text, {id, description, status, lines}) => channel.push({from: `monitor ${id}`, title: description, status, text: lines}),
+			onReady: channel.onReady,
+			onClosed: channel.onClosed,
+		},
+		scrub: channel.scrub,
+	};
+}
 
 /**
  * The way into the chat a monitor was started from. The monitor stays with that chat, whichever one is current later.
