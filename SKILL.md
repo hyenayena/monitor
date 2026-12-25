@@ -11,7 +11,8 @@ of the script is told too, with its exit code.
 
 - `--timeout <time>`: 5 minutes unless given, at most 30. At the deadline you get one notice; start it again if needed.
 - `--net`: the script may use the network. The user is asked each time; without it the script is offline (localhost too).
-- `monitor list`, `monitor read <id>` (the last lines, stderr too), `monitor stop <id>`.
+- `monitor list`, `monitor read <id> [--lines <n>]` (the last 100 lines unless given, stderr too), `monitor stop <id>`.
+- At most 8 run at once. A monitor ends with its chat and with a restart of yena: stop the ones you no longer need.
 - When `monitor start` says that events do not come by themselves, take them with `monitor wait <id> [--timeout 5m]`.
   Other console commands of yours wait while it runs, so keep the time short.
 
@@ -23,7 +24,7 @@ of the script is told too, with its exit code.
 - Silence is not success: match the failures too, not only the good end.
 - For one moment ("when it is ready") let the script end there: `until grep -q Ready app.log; do sleep 1; done; echo ready`.
 - It sees what your Bash sees, read-only except the isolated projects. Its /tmp is its own and empty, so a log it should
-  follow must be in a project, not in /tmp.
+  follow must be in a project, not in /tmp. Paths the rules ask about are closed to it.
 
 Examples:
 - `monitor start "errors in app.log" 'tail -n 0 -F /workplace/app/app.log | grep -E --line-buffered "ERROR|Traceback|Killed"'`
