@@ -1,6 +1,7 @@
 ---
 name: monitor
 description: Watch something in the background and react to it as it happens - errors in a log, a file that changes, a build or CI job that ends - with the monitor console command, while you go on with other work. Use it when the task needs every occurrence or a later moment, instead of sleeping or polling in Bash.
+commands: monitor
 ---
 
 # Monitor

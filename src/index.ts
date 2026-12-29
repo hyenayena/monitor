@@ -2,7 +2,7 @@ import type {ModulePlugin, PluginHost} from '../../../src/api.js';
 import {createMonitorCommand} from './commands.js';
 import {bindToChat, currentChat, followUps, postToChat} from './deps/chat.js';
 import {createLauncher} from './launch.js';
-import {noopLog} from './log.js';
+import {noopLog} from './deps/host.js';
 import {Monitors} from './monitors.js';
 import {chatTarget, followUpSink} from './sink.js';
 

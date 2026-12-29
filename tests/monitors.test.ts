@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {afterEach, test} from 'node:test';
-import {noopLog} from '../src/log.js';
+import {noopLog} from '../src/deps/host.js';
 import {Monitors, type StartOptions} from '../src/monitors.js';
 import {fakeSink, plain, sleep, until} from './helpers.js';
 
