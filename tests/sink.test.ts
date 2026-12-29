@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {noopLog} from '../src/log.js';
+import {noopLog} from '../src/deps/host.js';
 import type {FollowUpRequest} from '../src/deps/chat.js';
 import {chatTarget, followUpSink} from '../src/sink.js';
 import {fakeChat} from './helpers.js';

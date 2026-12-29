@@ -6,7 +6,7 @@ Watches a script in the background, as the Monitor tool of Claude Code does: eve
 |---|---|
 | Category | `system` |
 | Commands | `monitor` |
-| Skill | [SKILL.md](SKILL.md), how an assistant uses it |
+| Skill | [skills/monitor/SKILL.md](skills/monitor/SKILL.md), how an assistant uses it |
 | Depends on | `core` (text kit), `chat` (`currentChat`, `postToChat`), `rules` (`resolvePolicy`); optional: `project` (the isolated projects; without it nothing but `/tmp` is writable) |
 | Data | none (`.yenarules`: `[deny export] @**`) |
 

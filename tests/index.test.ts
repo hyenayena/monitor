@@ -6,7 +6,7 @@ import {test} from 'node:test';
 import type {PluginHost} from '../../../src/api.js';
 import plugin, {projectDirOf} from '../src/index.js';
 import {createLauncher} from '../src/launch.js';
-import {noopLog} from '../src/log.js';
+import {noopLog} from '../src/deps/host.js';
 import {Monitors} from '../src/monitors.js';
 import {sandboxProblem} from '../src/sandbox.js';
 import {until} from './helpers.js';

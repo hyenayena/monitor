@@ -146,6 +146,7 @@ class Monitor {
 			if (partial.length > this.limits.line * 4) partial = partial.slice(0, this.limits.line * 4);
 		};
 		stream.on('data', (b: Buffer) => take(decoder.write(b)));
+		// quiet: "close" follows and ends the monitor
 		stream.on('error', () => undefined);
 		stream.on('close', () => {
 			partial += decoder.end();
@@ -215,7 +216,9 @@ class Monitor {
 		const signal = (s: NodeJS.Signals): void => {
 			try {
 				process.kill(-pid, s);
-			} catch {}
+			} catch {
+				// quiet: the process is gone
+			}
 		};
 		signal('SIGTERM');
 		setTimeout(() => signal('SIGKILL'), this.limits.killMs).unref();
@@ -227,7 +230,9 @@ class Monitor {
 		this.end('stopped');
 		try {
 			if (this.#child?.pid !== undefined) process.kill(-this.#child.pid, 'SIGKILL');
-		} catch {}
+		} catch {
+			// quiet: the process is gone
+		}
 		this.#pending = [];
 		this.#release();
 	}

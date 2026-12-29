@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {afterEach, test} from 'node:test';
 import {checkCommandDocs} from '../src/deps/core.js';
 import {createMonitorCommand, parseTime} from '../src/commands.js';
-import {noopLog} from '../src/log.js';
+import {noopLog} from '../src/deps/host.js';
 import {Monitors} from '../src/monitors.js';
 import type {Target} from '../src/sink.js';
 import {fakeCtx, fakeSink, plain, until} from './helpers.js';
